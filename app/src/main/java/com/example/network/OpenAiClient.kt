@@ -52,7 +52,6 @@ class OpenAiClient(private val settings: SettingsStore) {
             val root = json.parseToJsonElement(rawJson).jsonObject.toMutableMap()
             val messages = root["messages"]?.jsonArray ?: return rawJson
 
-            // 1. تقليص عدد الرسائل المحفوظة في الذاكرة لتجنب تجاوز حد التوكنات (أول رسالة نظام + آخر 12 رسالة)
             val trimmedList = if (messages.size > 14) {
                 listOf(messages.first()) + messages.takeLast(12)
             } else {
@@ -63,7 +62,6 @@ class OpenAiClient(private val settings: SettingsStore) {
                 val msgObj = msgElem.jsonObject.toMutableMap()
                 val role = msgObj["role"]?.jsonPrimitive?.contentOrNull
 
-                // 2. قص مخرجات الأوامر الطويلة جداً (مثل getprop) إلى 3000 حرف كحد أقصى
                 if (role == "tool") {
                     val content = msgObj["content"]?.jsonPrimitive?.contentOrNull
                     if (content != null && content.length > 3000) {
@@ -73,7 +71,6 @@ class OpenAiClient(private val settings: SettingsStore) {
                     }
                 }
 
-                // 3. إضافة توقيع Gemini المطلوب لاستدعاء الأدوات
                 if (isGemini) {
                     val toolCalls = msgObj["tool_calls"]?.jsonArray
                     if (toolCalls != null) {
@@ -149,7 +146,6 @@ class OpenAiClient(private val settings: SettingsStore) {
                 call.execute().use { response ->
                     if (!response.isSuccessful) {
                         val err = response.body?.string()?.take(2000).orEmpty()
-                        // إعادة المحاولة تلقائياً عند ضغط السيرفر (503) أو تجاوز حد الدقيقة (429)
                         if ((response.code == 429 || response.code == 503) && attempt < maxRetries) {
                             shouldRetry = true
                             val retryMatch = Regex("retry in ([0-9.]+)s", RegexOption.IGNORE_CASE).find(err)
@@ -216,3 +212,14 @@ class OpenAiClient(private val settings: SettingsStore) {
                 return@flow
             } finally {
                 cancelHandle.dispose()
+            }
+
+            if (shouldRetry) {
+                attempt++
+                delay(retryDelayMs)
+            } else {
+                break
+            }
+        }
+    }.flowOn(Dispatchers.IO)
+}
