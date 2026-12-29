@@ -1,0 +1,80 @@
+<resources>
+    <string name="app_name">ARIA</string>
+    <string name="accessibility_label">ARIA Screen Control</string>
+    <string name="accessibility_description">يقرأ شجرة عناصر الشاشة وينفذ النقر والكتابة نيابة عن الوكيل.</string>
+
+    <string name="cd_memory">الذاكرة النصية</string>
+    <string name="cd_settings">الإعدادات</string>
+    <string name="cd_back">رجوع</string>
+    <string name="cd_clear_chat">مسح المحادثة</string>
+    <string name="cd_send">إرسال</string>
+    <string name="cd_stop">إيقاف</string>
+    <string name="cd_toggle_password">إظهار أو إخفاء المفتاح</string>
+    <string name="cd_aria_hero">شعار واجهة وكيل ARIA</string>
+    <string name="cd_expand">عرض أو إخفاء المخرجات</string>
+
+    <string name="status_root">root</string>
+    <string name="status_screen">الشاشة</string>
+    <string name="status_mcp">MCP</string>
+    <string name="status_root_granted">صلاحية root متاحة</string>
+    <string name="status_root_denied">صلاحية root غير متاحة</string>
+    <string name="status_root_unknown">جارٍ فحص root</string>
+
+    <string name="banner_accessibility_disabled">خدمة إمكانية الوصول غير مفعّلة</string>
+    <string name="action_enable">تفعيل</string>
+    <string name="composer_placeholder">اطلب مهمة…</string>
+    <string name="empty_title">وكيل ARIA المحلي</string>
+    <string name="empty_subtitle">ينفذ أوامر الشل ويتحكم بالشاشة عبر خدمة الوصول مع بوابة موافقة مسبقة لكل خطوة حساسة.</string>
+    <string name="quick_prompt_device">افحص معلومات الجهاز</string>
+    <string name="quick_prompt_packages">اعرض التطبيقات المثبتة</string>
+    <string name="quick_prompt_screen">اقرأ الشاشة الحالية</string>
+
+    <string name="dialog_clear_title">مسح المحادثة؟</string>
+    <string name="dialog_clear_body">سيتم حذف سجل الرسائل الحالية مع الإبقاء على ملفات الذاكرة والإعدادات.</string>
+    <string name="action_clear">مسح</string>
+    <string name="action_cancel">إلغاء</string>
+    <string name="action_approve">موافقة</string>
+    <string name="action_reject">رفض</string>
+    <string name="action_approve_always">السماح دائمًا لهذه الأداة</string>
+    <string name="action_save">حفظ</string>
+    <string name="action_add">إضافة</string>
+    <string name="action_delete">حذف</string>
+    <string name="action_sync_mcp">مزامنة أدوات MCP</string>
+    <string name="action_recheck_root">إعادة فحص root</string>
+    <string name="action_open_accessibility">فتح إعدادات الوصول</string>
+    <string name="action_reset_always">إعادة ضبط السماح الدائم</string>
+
+    <string name="risk_read_only">قراءة فقط</string>
+    <string name="risk_mutating">تعديل</string>
+    <string name="risk_destructive">خطير</string>
+    <string name="approval_preview_label">معاينة المعاملات</string>
+
+    <string name="memory_title">الذاكرة النصية</string>
+    <string name="memory_tab_user">USER.md</string>
+    <string name="memory_tab_agent">AGENT.md</string>
+    <string name="memory_label_markdown">Markdown</string>
+    <string name="memory_saved_msg">تم حفظ ملفات الذاكرة بنجاح</string>
+    <string name="memory_unsaved_hint">تغييرات غير محفوظة</string>
+
+    <string name="settings_title">الإعدادات</string>
+    <string name="settings_section_api">واجهة النموذج (OpenAI-Compatible)</string>
+    <string name="settings_section_policy">السياسة والموافقات</string>
+    <string name="settings_section_device">قدرات الجهاز</string>
+    <string name="settings_section_mcp">خوادم MCP</string>
+    <string name="settings_base_url">Base URL</string>
+    <string name="settings_base_url_hint">مثال: http://192.168.1.10:8080/v1</string>
+    <string name="settings_api_key">API Key</string>
+    <string name="settings_api_key_hint">مشفّر محليًا بـ Android Keystore (اختياري للخوادم المحلية)</string>
+    <string name="settings_model">Model</string>
+    <string name="settings_max_iter">حد الدورات (1–30)</string>
+    <string name="settings_auto_read">اعتماد تلقائي للأوامر القرائية</string>
+    <string name="settings_auto_ui">اعتماد تلقائي للنقر والتمرير</string>
+    <string name="settings_mcp_enabled">تفعيل خوادم MCP</string>
+    <string name="settings_mcp_name">اسم الخادم</string>
+    <string name="settings_mcp_url">رابط الخادم (http/https)</string>
+    <string name="settings_mcp_invalid">أدخل اسمًا ورابطًا صالحًا يبدأ بـ http:// أو https://</string>
+    <string name="settings_mcp_empty">لا توجد خوادم MCP مضافة بعد</string>
+    <string name="settings_reset_done">تم مسح قائمة الأدوات المسموح بها دائمًا</string>
+    <string name="settings_always_count">الأدوات المسموح بها دائمًا: %1$d</string>
+    <string name="settings_mcp_tools_count">الأدوات المتزامنة: %1$d</string>
+</resources>

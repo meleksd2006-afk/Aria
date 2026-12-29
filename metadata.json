@@ -1,0 +1,6 @@
+{
+  "name": "ARIA",
+  "description": "Local Android AI agent with shell, screen accessibility control, memory, and MCP tools",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

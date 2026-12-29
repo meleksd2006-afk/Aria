@@ -1,0 +1,8 @@
+-keep class com.topjohnwu.superuser.** { *; }
+-keep class com.example.network.dto.** { *; }
+-keep class com.example.domain.model.** { *; }
+-keepclassmembers class * { @kotlinx.serialization.Serializable ; }
+-keepattributes Annotation, InnerClasses
+-dontwarn okhttp3.**
+-dontwarn okio.**
+-dontwarn org.conscrypt.**
