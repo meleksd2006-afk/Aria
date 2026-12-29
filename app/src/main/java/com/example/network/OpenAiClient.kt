@@ -13,6 +13,13 @@ import kotlinx.coroutines.isActive
 import kotlinx.coroutines.job
 import kotlinx.serialization.ExperimentalSerializationApi
 import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonArray
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.buildJsonObject
+import kotlinx.serialization.json.jsonArray
+import kotlinx.serialization.json.jsonObject
+import kotlinx.serialization.json.put
 import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.OkHttpClient
@@ -21,15 +28,6 @@ import okhttp3.RequestBody.Companion.toRequestBody
 import java.io.IOException
 import java.util.concurrent.TimeUnit
 
-/**
- * Streaming OpenAI-compatible chat completions client.
- * Fixes PDF bugs:
- * - Removes duplicate `flow` import.
- * - Cancels the active OkHttp Call immediately when the collecting coroutine is cancelled.
- * - Validates Base URL before building the request.
- * - Allows blank API key for local LAN endpoints (Ollama, llama.cpp, LM Studio).
- * - Uses `explicitNulls = false` so servers don't choke on null optional fields.
- */
 @OptIn(ExperimentalSerializationApi::class)
 class OpenAiClient(private val settings: SettingsStore) {
 
@@ -41,10 +39,38 @@ class OpenAiClient(private val settings: SettingsStore) {
 
     private val client = OkHttpClient.Builder()
         .connectTimeout(20, TimeUnit.SECONDS)
-        .readTimeout(0, TimeUnit.MILLISECONDS) // long-lived SSE
+        .readTimeout(0, TimeUnit.MILLISECONDS)
         .writeTimeout(30, TimeUnit.SECONDS)
         .retryOnConnectionFailure(true)
         .build()
+
+    private fun injectGeminiThoughtSignature(rawJson: String): String {
+        return runCatching {
+            val root = json.parseToJsonElement(rawJson).jsonObject.toMutableMap()
+            val messages = root["messages"]?.jsonArray ?: return rawJson
+            val updatedMessages = messages.map { msgElem ->
+                val msgObj = msgElem.jsonObject.toMutableMap()
+                val toolCalls = msgObj["tool_calls"]?.jsonArray
+                if (toolCalls != null) {
+                    val updatedToolCalls = toolCalls.map { tcElem ->
+                        val tcObj = tcElem.jsonObject.toMutableMap()
+                        if (!tcObj.containsKey("extra_content")) {
+                            tcObj["extra_content"] = buildJsonObject {
+                                put("google", buildJsonObject {
+                                    put("thought_signature", JsonPrimitive("skip_thought_signature_validator"))
+                                })
+                            }
+                        }
+                        JsonObject(tcObj)
+                    }
+                    msgObj["tool_calls"] = JsonArray(updatedToolCalls)
+                }
+                JsonObject(msgObj)
+            }
+            root["messages"] = JsonArray(updatedMessages)
+            JsonObject(root).toString()
+        }.getOrDefault(rawJson)
+    }
 
     fun stream(request: ChatRequest): Flow<StreamEvent> = flow {
         val baseUrl = settings.baseUrl.value.trim().trimEnd('/')
@@ -66,8 +92,14 @@ class OpenAiClient(private val settings: SettingsStore) {
             return@flow
         }
 
-        val payload = json.encodeToString(ChatRequest.serializer(), request)
-            .toRequestBody("application/json; charset=utf-8".toMediaType())
+        val rawPayload = json.encodeToString(ChatRequest.serializer(), request)
+        val finalPayload = if (httpUrl.host.contains("googleapis.com", ignoreCase = true)) {
+            injectGeminiThoughtSignature(rawPayload)
+        } else {
+            rawPayload
+        }
+
+        val payload = finalPayload.toRequestBody("application/json; charset=utf-8".toMediaType())
 
         val reqBuilder = Request.Builder()
             .url(httpUrl)
