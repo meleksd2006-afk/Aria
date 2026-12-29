@@ -22,13 +22,13 @@ class OpenAiClient(private val settings: SettingsStore) {
     private fun optimizePayload(rawJson: String, isGemini: Boolean): String = runCatching {
         val root = json.parseToJsonElement(rawJson).jsonObject.toMutableMap()
         val messages = root["messages"]?.jsonArray ?: return rawJson
-        val trimmed = if (messages.size > 14) {
-            val tail = messages.takeLast(12).toMutableList()
-            while (tail.isNotEmpty() && tail.first().jsonObject["role"]?.jsonPrimitive?.contentOrNull == "tool") tail.removeAt(0)
+        val trimmed = if (messages.size > 16) {
+            val tail = messages.takeLast(14).toMutableList()
+            while (tail.isNotEmpty() && tail.first().jsonObject["role"]?.jsonPrimitive?.contentOrNull != "user") tail.removeAt(0)
             listOf(messages.first()) + tail
         } else messages.toList()
 
-        root["messages"] = JsonArray(trimmed.map { elem ->
+        val processed = trimmed.map { elem ->
             val obj = elem.jsonObject.toMutableMap()
             if (obj["role"]?.jsonPrimitive?.contentOrNull == "tool") {
                 val c = obj["content"]?.jsonPrimitive?.contentOrNull
@@ -44,7 +44,27 @@ class OpenAiClient(private val settings: SettingsStore) {
                 })
             }
             JsonObject(obj)
-        })
+        }
+
+        val finalMsgs = mutableListOf<JsonObject>()
+        for (msg in processed) {
+            val role = msg["role"]?.jsonPrimitive?.contentOrNull
+            val prev = finalMsgs.lastOrNull()
+            if (isGemini && role == "assistant" && prev?.get("role")?.jsonPrimitive?.contentOrNull == "assistant") {
+                val merged = prev.toMutableMap()
+                val c1 = prev["content"]?.jsonPrimitive?.contentOrNull.orEmpty()
+                val c2 = msg["content"]?.jsonPrimitive?.contentOrNull.orEmpty()
+                if (c2.isNotEmpty()) merged["content"] = JsonPrimitive((c1 + "\n" + c2).trim())
+                val t1 = prev["tool_calls"]?.jsonArray.orEmpty()
+                val t2 = msg["tool_calls"]?.jsonArray.orEmpty()
+                if (t1.isNotEmpty() || t2.isNotEmpty()) merged["tool_calls"] = JsonArray(t1 + t2)
+                finalMsgs[finalMsgs.lastIndex] = JsonObject(merged)
+            } else {
+                finalMsgs.add(msg)
+            }
+        }
+
+        root["messages"] = JsonArray(finalMsgs)
         JsonObject(root).toString()
     }.getOrDefault(rawJson)
 
